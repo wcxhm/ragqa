@@ -1,0 +1,80 @@
+name: ragqa
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  retrieval:
+    name: 检索层评测（离线，不需要 API key）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 下载 pytest 文档（固定版本）
+        run: python tools/fetch_docs.py
+
+      - name: 切分并建索引
+        run: python tools/build_index.py
+
+      - name: 检索层评测
+        run: python eval/retrieval.py --k 5 --mode doc
+
+      - name: 门禁（Hit@5 >= 80%）
+        run: python tools/gate.py --retrieval
+
+      - name: 上传报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-report
+          path: artifacts/retrieval_report.md
+
+  end2end:
+    name: 端到端评测（需要 API key，手动触发）
+    # 只在手动触发时跑：每次 push 都调大模型既慢又花钱
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 下载文档并建索引
+        run: |
+          python tools/fetch_docs.py
+          python tools/build_index.py
+
+      - name: 端到端评测
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "未配置 DEEPSEEK_API_KEY，跳过端到端评测"
+            exit 0
+          fi
+          python eval/generate.py --k 3 --mode base
+
+      - name: 门禁（通过率 >= 10/18）
+        run: python tools/gate.py --end2end
+
+      - name: 上传报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: end2end-report
+          path: artifacts/generate_report.md

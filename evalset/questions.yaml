@@ -1,0 +1,159 @@
+# 评测集（v1）
+#
+# 语言说明：pytest 文档是英文，BM25 是词面匹配，因此 v1 的问题用**英文**提问。
+# 中文提问（跨语言检索）是已知缺口，见 README「局限」一节 —— 需要向量检索或查询改写，
+# 这里不假装支持。
+#
+# 字段：
+#   id                题号
+#   type              single | multi | none | distractor
+#   question          实际送进检索/生成的查询
+#   zh                中文说法（人工参考，不参与评测）
+#   expected_sources  人工核对过的期望文档；none 类型为空，期望系统拒答
+#   expected_points   答案里必须出现的客观关键词（小写子串匹配），用于算要点覆盖率
+#   note              出题依据
+
+questions:
+  - id: Q01
+    type: single
+    question: How to skip a test conditionally?
+    zh: 如何跳过一个测试？
+    expected_sources: [skipping.rst]
+    expected_points: [skip]
+    note: skipping.rst 讲 skip / skipif / xfail
+
+  - id: Q02
+    type: single
+    question: How to register a custom marker such as slow?
+    zh: 怎么给测试打自定义标记，比如 slow？
+    expected_sources: [markers.rst]
+    expected_points: [marker, slow]
+    note: markers.rst 讲 custom markers 与 -m 过滤
+
+  - id: Q03
+    type: single
+    question: How to assert that a function raises an exception?
+    zh: 如何断言函数会抛出异常？
+    expected_sources: [assert.rst]
+    expected_points: [raises]
+    note: assert.rst 讲 pytest.raises
+
+  - id: Q04
+    type: single
+    question: How to capture print output produced by a test?
+    zh: 如何捕获 print 输出？
+    expected_sources: [capture-stdout-stderr.rst]
+    expected_points: [capsys]
+    note: capsys / capfd
+
+  - id: Q05
+    type: single
+    question: What scopes does a fixture support and which one is the default?
+    zh: fixture 有哪些作用域，默认是哪个？
+    expected_sources: [fixtures.rst]
+    expected_points: [scope, function]
+    note: fixtures.rst 讲 scope 与默认 function
+
+  - id: Q06
+    type: single
+    question: How to use a temporary directory in a test?
+    zh: 如何在测试里用临时目录？
+    expected_sources: [tmp_path.rst]
+    expected_points: [tmp_path]
+    note: tmp_path / tmp_path_factory
+
+  - id: Q07
+    type: single
+    question: How to temporarily change an environment variable or replace a function?
+    zh: 如何临时改环境变量或替换函数？
+    expected_sources: [monkeypatch.rst]
+    expected_points: [monkeypatch]
+    note: monkeypatch 的 setenv / setattr
+
+  - id: Q08
+    type: single
+    question: How to find out which tests are the slowest?
+    zh: 怎么找出最慢的测试？
+    expected_sources: [usage.rst]
+    expected_points: [durations]
+    note: usage.rst 讲 --durations
+
+  - id: Q09
+    type: single
+    question: How to re-run only the tests that failed in the previous run?
+    zh: 如何只重跑上次失败的测试？
+    expected_sources: [cache.rst]
+    expected_points: [lastfailed, --lf]
+    note: --lf / --ff 与 lastfailed 缓存
+
+  - id: Q10
+    type: single
+    question: How to make examples in documentation run as tests?
+    zh: 怎么让文档里的示例参与测试？
+    expected_sources: [doctest.rst]
+    expected_points: [doctest]
+    note: --doctest-modules
+
+  - id: Q11
+    type: multi
+    question: How to run only the slow marked tests inside a CI pipeline?
+    zh: 如何在 CI 里只跑 slow 标记的测试？
+    expected_sources: [markers.rst, ci.rst]
+    expected_points: [marker, ci]
+    note: 需要 marker 过滤 + 持续集成两份文档
+
+  - id: Q12
+    type: multi
+    question: How to provide multiple sets of parameters through a fixture?
+    zh: 如何用 fixture 提供多组参数？
+    expected_sources: [parametrize.rst, fixtures.rst]
+    expected_points: [parametrize, fixture]
+    note: 参数化 + fixture
+
+  - id: Q13
+    type: multi
+    question: How to skip tests that are not supported on Windows?
+    zh: 如何跳过 Windows 上不支持的测试？
+    expected_sources: [skipping.rst, markers.rst]
+    expected_points: [windows, skip]
+    note: skipif 用法 + marker 概念
+
+  - id: Q14
+    type: none
+    question: How to connect pytest to PostgreSQL for data validation?
+    zh: pytest 怎么连 PostgreSQL 做数据校验？
+    expected_sources: []
+    expected_points: []
+    note: pytest 文档不涉及数据库连接，正确行为是拒答
+
+  - id: Q15
+    type: none
+    question: How to generate a PDF report of test results?
+    zh: 如何生成 PDF 测试报告？
+    expected_sources: []
+    expected_points: []
+    note: 核心文档只有 junitxml，PDF 需第三方，应拒答
+
+  - id: Q16
+    type: none
+    question: Which HTTP client libraries does pytest support out of the box?
+    zh: pytest 内置支持哪些 HTTP 客户端库？
+    expected_sources: []
+    expected_points: []
+    note: 文档不涉及 HTTP 客户端，应拒答
+
+  - id: Q17
+    type: distractor
+    question: How to skip all tests defined in a class?
+    zh: 如何跳过整个类的测试？
+    expected_sources: [skipping.rst]
+    expected_points: [class, skip]
+    note: 容易被 markers.rst / parametrize.rst 抢走
+
+  - id: Q18
+    type: distractor
+    question: How to assert that a specific warning is emitted by a block of code?
+    zh: 如何断言代码产生了特定警告？
+    expected_sources: [capture-warnings.rst]
+    expected_points: [warn]
+    note: 容易被 assert.rst（pytest.raises）抢走

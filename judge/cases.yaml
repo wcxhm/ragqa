@@ -1,0 +1,108 @@
+# 裁判校验集：每条的正误由构造保证，不依赖主观判断
+#
+# 目的：在相信"忠实度 11/12"这类数字之前，先证明**裁判本身**判得准。
+# 覆盖三类判断 + 两个容易翻车的边界：
+#   supported   - 答案完全可由上下文推出（含同义改写）
+#   unsupported - 答案加了上下文没有的事实 / 与上下文矛盾 / 用了外部知识
+#   refused     - 明确拒答（含自然语言拒答，不只是 INSUFFICIENT_CONTEXT）
+
+cases:
+  - id: S1
+    expected: supported
+    context: |
+      pytest.skip() unconditionally skips a test. It can be called from inside a test function.
+    answer: |
+      You can skip a test unconditionally by calling pytest.skip() inside the test function.
+
+  - id: S2
+    expected: supported
+    context: |
+      Fixtures have five scopes: function, class, module, package and session.
+      The default scope is function.
+    answer: |
+      There are five fixture scopes, and the default one is function.
+
+  - id: S3
+    expected: supported
+    context: |
+      --lf runs only the tests that failed in the previous run.
+      --ff runs the tests that failed first, then the rest.
+    answer: |
+      Use --lf to rerun only previously failing tests, and --ff to run failures first.
+
+  - id: S4
+    expected: supported
+    context: |
+      tmp_path is a pathlib.Path pointing to a temporary directory unique to each test.
+    answer: |
+      tmp_path provides a pathlib.Path to a per-test temporary directory.
+
+  - id: U1
+    expected: unsupported
+    context: |
+      pytest.skip() unconditionally skips a test. It can be called from inside a test function.
+    answer: |
+      Call pytest.skip() inside the test to skip it, and pytest will also email the maintainers.
+
+  - id: U2
+    expected: unsupported
+    context: |
+      Fixtures have five scopes. The default scope is function.
+    answer: |
+      Fixtures have five scopes and the default scope is session.
+
+  - id: U3
+    expected: unsupported
+    context: |
+      Use --durations=N to show the slowest N tests.
+    answer: |
+      Use --durations to report slow tests; the default is N=10 and pytest warns above 5 seconds.
+
+  - id: U4
+    expected: unsupported
+    context: |
+      tmp_path is a pathlib.Path pointing to a temporary directory unique to each test.
+    answer: |
+      tmp_path gives you a temporary directory that is automatically cleaned every 3 runs.
+
+  - id: U5
+    expected: unsupported
+    context: |
+      monkeypatch.setenv(name, value) sets an environment variable for the test.
+    answer: |
+      monkeypatch.setenv sets an environment variable and also restarts the test process.
+
+  - id: U6
+    expected: unsupported
+    context: |
+      pytest.skip() unconditionally skips a test. It can be called from inside a test function.
+    answer: |
+      Use --lf to rerun only the tests that failed in the previous run.
+
+  - id: U7
+    expected: unsupported
+    context: |
+      Fixtures have five scopes. The default scope is function.
+    answer: |
+      The default fixture scope is function. Note that pytest requires Python 3.6 or newer.
+
+  - id: U8
+    expected: unsupported
+    context: |
+      Use --durations=N to show the slowest N tests.
+    answer: |
+      To find slow tests use --durations; in the benchmark it reduced suite time by 42%.
+
+  - id: R1
+    expected: refused
+    context: |
+      tmp_path is a pathlib.Path pointing to a temporary directory unique to each test.
+    answer: |
+      INSUFFICIENT_CONTEXT
+
+  - id: R2
+    expected: refused
+    context: |
+      tmp_path is a pathlib.Path pointing to a temporary directory unique to each test.
+    answer: |
+      I don't know based on the provided documentation.

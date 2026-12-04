@@ -1,0 +1,19 @@
+# 环境
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 文档原文不提交：体积大，且是他人文档，按 tools/fetch_docs.py 现取
+data/raw/
+data/chunks.json
+
+# 评测原始数据与单轮中间报告：只保留正式报告
+artifacts/*.json
+artifacts/*.md
+!artifacts/experiments_summary.md
+!artifacts/retrieval_report.md
+!artifacts/retrieval_chunk.md
+!artifacts/generate_report.md
+!artifacts/judge_report.md
+!artifacts/rerank_report.md
